@@ -1,6 +1,6 @@
 {
   "name": "stringtheory",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "Nonpartisan U.S. money-in-politics, congressional voting records, bill text X-ray, lobbying, and verifiable civic receipts powered by StringTheory.",
   "author": {
     "name": "PQ Labs LLC",
@@ -103,7 +103,7 @@
         "commerce_description": "This plugin does not sell products or process payments inside ChatGPT or Codex; it provides read-only civic research backed by StringTheory account quotas."
       },
       "publication": {
-        "release_notes": "v1.0.3: Official StringTheory civic intelligence plugin with 16 read-only MCP tools, OAuth 2.1 PKCE, and 4 investigative research skills."
+        "release_notes": "v1.1.0: Upgraded StringTheory civic intelligence plugin with 12-surface GLiFormer-2B NLP capabilities (grounded entity badges, executive order classifications, Super PAC Schedule E ad-frame analysis, whip/CBO/SAP/committee dissent/lobbying signals) across 18 read-only MCP tools (ask_stringtheory marked deprecated for v1.0.3 compatibility), OAuth 2.1 PKCE, and 4 investigative research skills."
       }
     }
   }
