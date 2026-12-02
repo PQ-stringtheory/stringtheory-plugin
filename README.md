@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="assets/logo.png" alt="StringTheory" width="96" height="96" />
-</p>
-
 <h1 align="center">StringTheory — Official MCP Server & Civic Research Skills</h1>
 
 <p align="center">
@@ -202,7 +198,6 @@ Manage your OAuth connections, `st_live_...` API keys, and usage at **[theory.pq
 
 ```text
 stringtheory-plugin/
-├── assets/logo.png                 # 512x512 StringTheory 3-node civic mark
 ├── skills/
 │   ├── civic-research/SKILL.md
 │   ├── money-to-vote-tracing/SKILL.md
