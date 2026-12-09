@@ -1,0 +1,81 @@
+name: Build & Publish Platform Release Targets
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Target semver version (e.g. 1.2.0); defaults to manifest version'
+        required: false
+        type: string
+      targets:
+        description: 'Comma-separated targets (claude,antigravity,codex)'
+        required: false
+        default: 'claude,antigravity,codex'
+        type: string
+      publish_branches:
+        description: 'Push updated release/<target> branches'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-targets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Determine release version
+        id: ver
+        shell: bash
+        run: |
+          if [[ -n "${{ inputs.version }}" ]]; then
+            echo "version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          elif [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=$(python3 -c 'import json; print(json.load(open(".antigravity-plugin/plugin.json"))["version"])')" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Configure git author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Build and validate platform targets
+        run: |
+          TARGETS="${{ inputs.targets || 'claude,antigravity,codex' }}"
+          ARGS=(--version "${{ steps.ver.outputs.version }}" --targets "${TARGETS}" --zip)
+          if [[ "${{ inputs.publish_branches }}" != "false" ]]; then
+            ARGS+=(--update-branches)
+          fi
+          python3 scripts/build_targets.py "${ARGS[@]}"
+
+      - name: Push release branches
+        if: inputs.publish_branches != false
+        run: |
+          TARGETS="${{ inputs.targets || 'claude,antigravity,codex' }}"
+          IFS=',' read -ra LIST <<< "$TARGETS"
+          for t in "${LIST[@]}"; do
+            t="$(echo "$t" | xargs)"
+            git push origin "refs/heads/release/${t}:refs/heads/release/${t}"
+          done
+
+      - name: Upload platform zip artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: stringtheory-platform-zips-v${{ steps.ver.outputs.version }}
+          path: dist/zips/*.zip
