@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
   "name": "org.pqlabs/stringtheory",
   "title": "StringTheory",
-  "description": "U.S. campaign finance, congressional votes, bill text X-ray, and primary-source civic receipts.",
-  "version": "1.2.0",
+  "description": "U.S. campaign finance, congressional votes, bill X-ray, Day-0 hearings, and civic receipts.",
+  "version": "2.0.0",
   "websiteUrl": "https://theory.pqlabs.org/developers",
   "repository": {
     "url": "https://github.com/PQ-stringtheory/stringtheory-plugin",
@@ -15,13 +15,6 @@
       "mimeType": "image/png",
       "sizes": [
         "512x512"
-      ]
-    },
-    {
-      "src": "https://raw.githubusercontent.com/PQ-stringtheory/stringtheory-plugin/v1.0.1/assets/logo.svg",
-      "mimeType": "image/svg+xml",
-      "sizes": [
-        "any"
       ]
     }
   ],

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Target semver version (e.g. 1.2.0); defaults to manifest version'
+        description: 'Target semver version (e.g. 2.0.0); defaults to manifest version'
         required: false
         type: string
       targets:

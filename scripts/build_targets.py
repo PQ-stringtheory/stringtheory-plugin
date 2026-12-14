@@ -10,8 +10,8 @@ three isolated, zero-warning platform targets:
   - `codex`       -> `release/codex`       (clean `.codex-plugin/plugin.json`, no Cursor files)
 
 Usage:
-  python3 scripts/build_targets.py --version 1.1.2 --zip --require-agy
-  python3 scripts/build_targets.py --version 1.1.2 --update-branches --require-agy
+  python3 scripts/build_targets.py --version 2.0.0 --zip --require-agy
+  python3 scripts/build_targets.py --version 2.0.0 --update-branches --require-agy
 """
 
 from __future__ import annotations
@@ -210,7 +210,7 @@ def validate_codex(out: Path) -> list[str]:
         rel = interface.get(key)
         if rel and not (out / rel).is_file():
             errors.append(f"missing interface.{key}: {rel}")
-    for forbidden in (".cursor-plugin", ".claude-plugin", ".antigravity-plugin", "GEMINI.md"):
+    for forbidden in (".cursor-plugin", "mcp.json", ".claude-plugin", ".antigravity-plugin", "GEMINI.md"):
         if (out / forbidden).exists():
             errors.append(f"unexpected non-codex artifact: {forbidden}")
     if not list((out / "skills").glob("*/SKILL.md")):
