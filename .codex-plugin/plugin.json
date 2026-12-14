@@ -1,7 +1,7 @@
 {
   "name": "stringtheory",
-  "version": "1.2.0",
-  "description": "Nonpartisan U.S. money-in-politics, congressional voting records, bill text X-ray, lobbying, and verifiable civic receipts powered by StringTheory.",
+  "version": "2.0.0",
+  "description": "Nonpartisan U.S. campaign finance, congressional votes, bill text X-ray, Day-0 hearings, lobbying, STOCK Act trades, and verifiable civic receipts powered by StringTheory.",
   "author": {
     "name": "PQ Labs LLC",
     "email": "support@pqlabs.org",
@@ -25,7 +25,7 @@
   "interface": {
     "displayName": "StringTheory",
     "shortDescription": "Trace campaign money & votes",
-    "longDescription": "Investigate U.S. campaign finance (FEC Schedule A/B/E and Super PACs), lobbying disclosures (Senate LDA), congressional roll-call votes, STOCK Act stock trades, and clause-by-clause federal bill text X-rays backed by verifiable primary-source receipts from StringTheory. StringTheory only reads nonpartisan public civic records and uses your connected StringTheory account quota.",
+    "longDescription": "Investigate U.S. campaign finance (FEC Form 3/3P, periodic & 24/48-hour Schedule E outside spending), lobbying disclosures (Senate LDA LD-2 -> LD-203), congressional roll-call votes, Day-0 committee hearings, STOCK Act stock trades, executive orders, and clause-by-clause federal bill text X-rays backed by verifiable primary-source receipts from StringTheory's 12-tool v3 MCP catalog. StringTheory only reads nonpartisan public civic records and uses your connected StringTheory account quota.",
     "developerName": "PQ Labs LLC",
     "category": "Productivity",
     "capabilities": [
@@ -56,31 +56,31 @@
             {
               "description": "Resolve a U.S. senator and summarize verified campaign funding and recent votes",
               "prompt": "Look up Senator Bill Cassidy and summarize his top industry donor sectors and recent Senate votes with primary-source citations.",
-              "tools_triggered": "resolve_entities, research_stringtheory",
+              "tools_triggered": "resolve_record, follow_the_money, inspect_politician_record",
               "expected_behavior": "Resolves Senator Bill Cassidy's canonical profile and returns verified FEC campaign finance totals and roll-call vote records with primary-source receipts."
             },
             {
               "description": "Trace money-to-vote accountability connections for a member of Congress",
               "prompt": "Trace campaign contributions and lobbying disclosures connected to Senator Elizabeth Warren's committee jurisdictions.",
-              "tools_triggered": "resolve_entities, trace_connections",
+              "tools_triggered": "resolve_record, follow_the_money, inspect_politician_record",
               "expected_behavior": "Returns documented FEC contribution aggregates, Senate LDA lobbying filings, and committee or vote records with explicit nonpartisan correlation disclaimers."
             },
             {
               "description": "X-ray a federal bill clause by clause and inspect floor amendments",
               "prompt": "X-ray the Laken Riley Act in the 119th Congress and explain what its main sections change.",
-              "tools_triggered": "resolve_entities, xray_bill_and_amendments",
+              "tools_triggered": "resolve_record, inspect_bill_and_lineage",
               "expected_behavior": "Retrieves the federal bill structure, summarizes operative clauses and floor amendments, and cites official congressional text sections."
             },
             {
               "description": "Inspect 2026 Senate race fundraising and outside Super PAC spending",
               "prompt": "Show candidate fundraising and outside Super PAC spending in the 2026 Michigan Senate race.",
-              "tools_triggered": "inspect_race_and_outside_spending",
+              "tools_triggered": "resolve_record, follow_the_money",
               "expected_behavior": "Returns FEC candidate committee totals alongside Schedule E independent expenditures supporting or opposing candidates in the race."
             },
             {
               "description": "Fact-check a specific campaign finance or voting claim",
               "prompt": "Verify whether federal candidates can accept unlimited direct corporate treasury contributions to their campaign committees.",
-              "tools_triggered": "verify_political_claim",
+              "tools_triggered": "verify_claim_and_coverage",
               "expected_behavior": "Evaluates the claim against primary federal election records and statutes and explains clearly what the verified record shows."
             }
           ],
@@ -103,7 +103,7 @@
         "commerce_description": "This plugin does not sell products or process payments inside ChatGPT or Codex; it provides read-only civic research backed by StringTheory account quotas."
       },
       "publication": {
-        "release_notes": "v1.2.0: Adds compact_for_agent=true agent-trimmed MCP responses and opt-in v3_primitives toolset (?toolset=v3_primitives), Day-0 committee meeting & witness/member Q&A stance receipts, 113th-119th Congress statutory lineage, caucus pre-vote whip signals, dynamic Break Watch & district electoral baselines, OCR vs. electronic STOCK Act PTRs with #page=N PDF provenance, 2-hop LD-2 -> LD-203 lobbying trails, executive order lineage, and Radar hearing/lobbying leads across the 18-tool catalog (ask_stringtheory preserved as deprecated alias)."
+        "release_notes": "v2.0.0: Promotes the streamlined 12-tool v3 catalog (10 orthogonal v3_primitives with compact_for_agent=true and as_of temporal fencing + research_stringtheory + free submit_mcp_feedback) to the default /api/mcp surface while keeping legacy aliases working silently. Adds woven Google A2UI 1.0 MCP App exhibits (include_ui=true), Day-0 hearing & committee-referral recovery, 4-signal cross-Congress statutory lineage, Poison-Pill Say-vs-Do + caucus-symmetric Independent checks, un-summed 24/48-hr FEC overlays & stock_trades_scope controls, fail-closed abstention guardrails across all 4 v3-first skills, and clean removal of retired Cursor files."
       }
     }
   }
