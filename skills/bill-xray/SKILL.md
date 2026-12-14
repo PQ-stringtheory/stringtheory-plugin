@@ -1,41 +1,54 @@
 ---
 name: bill-xray
-description: Perform 113th-119th Congress clause-level bill search, cross-Congress statutory lineage, omnibus buried-rider detection, Before-vs-After floor amendment diffing, caucus whip & hearing stance analysis, and steelman Pro/Con impact analysis.
+description: Perform 113th-119th Congress clause-level bill X-rays, 4-signal cross-Congress statutory lineage, omnibus buried-rider detection, Before-vs-After floor amendment diffs, primary-text search across 8 policy corpora, and executive-action/OMB SAP cross-checks with StringTheory v3 primitives.
 ---
 
 # Bill X-Ray (`bill-xray`)
 
-Use this skill whenever the user asks what a federal bill or amendment actually changes in U.S. law, wants to search for specific provisions or U.S. Code sections across the `113th–119th` Congresses, asks whether an omnibus package contains buried riders, wants caucus pre-vote whip and hearing Q&A context, or wants balanced Pro and Con arguments anchored to statutory text.
+Use this skill whenever the user asks what a federal bill or floor amendment actually changes in U.S. law, wants to search statutory provisions or U.S. Code targets across the `113th–119th` Congresses, asks whether an omnibus package contains buried riders, wants cross-Congress bill lineage, wants caucus whip and committee hearing stances, or wants balanced Pro and Con arguments anchored to statutory text.
 
-## Core StringTheory MCP Tools
+## Core v3 Default MCP Tools
 
-| Tool | Primary Use | Key Parameters |
+| Tool | Primary Use | Key Parameters & UI Exhibit |
 | :--- | :--- | :--- |
-| `xray_bill_and_amendments` (`inspect_bill_and_lineage`) | Decompose a bill into division/section policy mechanisms, dollar amounts, mandates/prohibitions, buried omnibus riders, 4-pattern Before vs. After floor amendment diffs, `caucus_whip_positions`, `hearing_member_stances`, `hearing_witness_stances`, dynamic Break Watch (`expected_defectors_k` / `expected_defectors_sum`), and cross-Congress lineage (`mode="lineage"`) | `bill_id` (required, e.g., `119-hr-1`, `115-hr-1`), `mode` (`overview` \| `clauses` \| `amendments` \| `lineage` \| `forecasts` in `v3_primitives`), `section_number` (e.g., `Sec. 43201`), `buried_riders_only` (boolean, default `false`), `compact_for_agent` (default `true`) |
-| `search_bill_clauses` (`search_primary_texts`) | Hybrid lexical + semantic search across **12 primary civic corpora** (`113th–119th` Congress: `bill_section`, `amendment`, `committee_report`, `cbo_estimate`, `omb_sap`, `tier2_whip`, `floor_speech`, `member_rss`, `hearing_testimony`, `executive_order`, `super_pac_ie`, `lda_lobbying`) with `<DELETED>` GPO tags stripped | `query`, `bill_id`, `bioguide_id`, `usc_target` (e.g., `42 U.S.C. 1396a`), `riders_only=true`, `congress`, `corpus` / `corpora`, `limit` (`1..50`) |
-| `generate_arguments` | Generate steelman Pro and Con arguments anchored to statutory sections, OMB SAPs, verbatim quotes, hearing testimony, dollar figures, roll-call votes, and swing-member coalition signals | `target_bill_or_topic` (required `bill_id` or topic string), `side` (`both` \| `pro` \| `con`, default `both`), `focus_section` (optional, e.g., `Sec. 44121`) |
+| `resolve_record` | Resolve colloquial bill titles or Congress.gov URLs to canonical `{congress}-{type}-{number}` `bill_id`s | `query`, `url`, `entity_type="bill"`, `congress`, `as_of`, `compact_for_agent`, `include_ui` -> `ui://stringtheory/v3/resolve-record` |
+| `inspect_bill_and_lineage` | Map divisions/sections, dollar amounts, mandates/prohibitions, buried omnibus riders, 4-pattern Before-vs-After amendment diffs, 4-signal cross-Congress lineage, `caucus_whip_positions`, `hearing_member_stances`, `hearing_witness_stances`, and pending forecasts | `bill_id` (required, e.g., `119-hr-1`), `mode` (`overview` \| `clauses` \| `amendments` \| `lineage` \| `forecasts`), `query`, `section_number` (e.g., `Sec. 43201`), `buried_riders_only`, `usc_target`, `limit`, `as_of`, `compact_for_agent` (default `true`), `include_ui` -> `ui://stringtheory/v3/bill-lineage` |
+| `search_primary_texts` | Hybrid lexical + semantic search across 8 congressional & policy corpora (`113th–119th` Congress) with `<DELETED>` GPO XML stripped automatically | `query` (required), `corpora` (`bill_sections` \| `committee_reports` \| `floor_speeches` \| `hearings` \| `executive_orders` \| `lobbying_stances` \| `whip_notices` \| `omb_sap`), `bill_id`, `congress`, `limit`, `as_of`, `compact_for_agent`, `include_ui` -> `ui://stringtheory/v3/primary-texts` |
+| `inspect_vote_and_chamber` | Verify roll-call tallies (`Yea`–`Nay`), procedural vs. final-passage stage (`H.Res.`/`S.Res.` rule, recommit, cloture), and dynamic Break Watch on bill or amendment votes | `vote_id`, `bill_id`, `chamber`, `congress`, `mode` (`roll_call` \| `forecast` \| `what_if`), `as_of`, `compact_for_agent`, `include_ui` -> `ui://stringtheory/v3/vote-chamber` |
+| `inspect_executive_actions` | Check OMB Statements of Administration Policy (`omb_sap`), presidential vetoes, veto overrides, and implementing executive orders tied to a bill | `bill_id`, `eo_number`, `query`, `president_id`, `congress`, `limit`, `as_of`, `compact_for_agent`, `include_ui` -> `ui://stringtheory/v3/executive-actions` |
 
 ## Step-by-Step Workflow
 
-### 1. Resolve the Bill or Topic
-- If the user refers to a bill by colloquial title, call `resolve_entities` (`entity_type="bill"`) / `resolve_record` first to obtain the canonical `{congress}-{type}-{number}` `bill_id`.
-- If searching for a provision across all bills in a Congress (`113th–119th`, e.g., `42 U.S.C. 1396a` or a statutory topic), start directly with `search_bill_clauses` / `search_primary_texts`.
+### 1. Resolve the Bill, Set `as_of` Fencing & Enable `include_ui=true`
+- If the user references a bill by nickname or URL, call `resolve_record(entity_type="bill")` first to obtain its canonical `{congress}-{type}-{number}` `bill_id` (ask to clarify if an unscoped number like `"H.R. 1"` matches multiple Congresses).
+- If searching for a provision, policy mechanism, or U.S. Code section (`42 U.S.C. 1396a`) across bills in the `113th–119th` Congresses, start directly with `search_primary_texts`.
+- Pass `as_of` when evaluating a bill as of a specific date/vote cutoff, and set `include_ui=true` to weave interactive A2UI 1.0 bill-xray and primary-text exhibits (`ui://stringtheory/v3/bill-lineage`, `ui://stringtheory/v3/primary-texts`).
 
-### 2. X-Ray Structure, Amendments, Riders, and Targeted Drill-Down
-1. Call `xray_bill_and_amendments` / `inspect_bill_and_lineage` with `bill_id` to map overarching divisions, `sections_toc`, `policy_mechanism`, `affected_sectors`, `dollar_amounts`, `plain_mandates`, `plain_prohibitions`, `caucus_whip_positions`, `hearing_member_stances`, and `hearing_witness_stances`.
-2. In compacted v3 mode (`compact_for_agent=true`), `mode="overview"` omits bulky full text while preserving `sections_toc`, `section_count`, `buried_rider_count`, and `pre_vote_official_stances_total`. Drill down selectively using `mode="clauses"` + `section_number="Sec. <N>"` (or `usc_target`), `mode="amendments"` + `buried_riders_only=true` (all buried riders are always retained), `mode="lineage"`, or `mode="forecasts"` (only for pending bills — pass `compact_for_agent=false` only when full uncompacted sections are genuinely needed).
-3. Summarize the bill's primary divisions and core purpose *before* highlighting buried riders so the reader has accurate structural context.
-4. Review `amendment_diffs` (`strike_replace_section`, `insert_section`, `page_line_edit`, `substitute`): compare `before_text` vs. `after_text`, check `adoption_status` and `roll_call_vote_id`, and explain `plain_vote_meaning`.
+### 2. X-Ray Structure, Targeted Clauses & Buried Riders (`inspect_bill_and_lineage`)
+1. Call `inspect_bill_and_lineage(bill_id=..., mode="overview")` (`compact_for_agent=true` default). Review `sections_toc`, `section_count`, `buried_rider_count`, `full_text_omitted`, `pre_vote_official_stances_total`, `caucus_whip_positions`, `hearing_member_stances`, and `hearing_witness_stances`.
+2. Summarize the bill's primary divisions and core statutory purpose *before* highlighting buried riders so the reader has accurate structural context.
+3. Drill down selectively instead of requesting bloated dumps:
+   - When `sections_toc` has `> 8` sections or a specific section/U.S. Code citation is named, call `mode="clauses"` with `section_number="Sec. <N>"` or `usc_target=...` (pass `compact_for_agent=false` only when full uncompacted sections are genuinely needed).
+   - Call `mode="amendments"` with `buried_riders_only=true` to inspect all buried riders (all buried riders are retained even when `sections_truncated=true`). Compare `before_text` vs. `after_text` across amendment diffs (`strike_replace_section`, `insert_section`, `page_line_edit`, `substitute`), check `adoption_status`, and inspect `roll_call_vote_id` via `inspect_vote_and_chamber` so procedural motions are never mislabeled as final passage.
+   - Call `mode="forecasts"` **only on pending bills** — omit forecast odds on enacted laws or failed bills.
 
-### 3. Drill Into Verbatim Clauses, Stances, and Steelman Arguments
-- Call `search_bill_clauses` / `search_primary_texts` with `bill_id` + `query` (including `committee_reports`, `floor_speeches`, `whip_notices`, `omb_sap`, `hearings`, `lobbying_stances`) to pull verbatim statutory language, U.S.C. targets, committee report rationale, and `.gov` pre-vote statements.
-- Pair with `generate_arguments` (`side="both"`, optional `focus_section`) for `pro_arguments`, `con_arguments`, and coalition swing context.
+### 3. Trace 4-Signal Cross-Congress Statutory Lineage (`mode="lineage"`)
+- Call `inspect_bill_and_lineage(bill_id=..., mode="lineage")` to trace a measure's evolution across `113th–119th` Congresses and vehicle merges using all four lineage signals:
+  1. **Section & text continuity**: Identical or near-identical statutory provisions reintroduced across Congresses.
+  2. **U.S. Code target overlap**: Shared `usc_target` amendments across distinct bill vehicles.
+  3. **Bicameral companion pairing**: `companion_bills` linkage (`H.R.` <-> `S.`).
+  4. **Omnibus & enrolled incorporation**: Standalone bills merged into larger packages or tracked from introduction (`IH`/`IS`) through committee report (`RH`/`RS`), floor/substitute amendments, and enrolled text (`ENR`) or conference report.
+- Pair with `inspect_executive_actions(bill_id=...)` for OMB SAPs, vetoes, and EO implementation lineage.
 
-## Statutory Accuracy Guardrails
+### 4. Verbatim Evidence & Steelman Pro/Con Context (`search_primary_texts`)
+- Call `search_primary_texts` scoped by `bill_id` and `corpora` (`bill_sections`, `committee_reports`, `floor_speeches`, `hearings`, `whip_notices`, `omb_sap`, `lobbying_stances`, `executive_orders`) to pull verbatim statutory clauses, CBO/OMB notes, committee report rationale, and `.gov` pre-vote member statements.
+- Present steelman Pro and Con arguments anchored strictly to exact sections, dollar amounts, sunset/expiration dates, affected beneficiaries, and roll-call coalition signals (or invoke `research_stringtheory` when drafting a full `policy_memo` or `legislation` export).
+
+## Statutory Accuracy & Fail-Closed Guardrails
 
 1. **Never quote struck `<DELETED>` GPO text as active law**:
-   - GPO engrossed/amendment XML wraps struck language in `<DELETED>...</DELETED>`. StringTheory tools strip `<DELETED>` blocks automatically. Rely on `clean_provisions`, `after_text`, and `verbatim_quote`.
-2. **Distinguish introduced bills, committee reports, floor amendments, and enacted statutes**:
-   - State clearly whether a provision is in an introduced bill, an adopted or rejected amendment (`adoption_status`), a non-binding committee report, or signed law.
-3. **Cite section numbers, U.S.C. targets, and share receipts (zero jargon)**:
-   - Anchor every plain-English impact bullet to its exact `bill_id`, `section_number`, `usc_target`, and `share_receipt_url` (`https://theory.pqlabs.org/r/...`), without printing internal database, graph, or ML model names.
+   - GPO engrossed/amendment XML wraps struck language in `<DELETED>...</DELETED>`. StringTheory strips `<DELETED>` blocks automatically; rely strictly on cleaned provisions, `after_text`, and verbatim quotes.
+2. **Distinguish legislative stage**:
+   - State clearly whether a clause sits in an introduced bill (`IH`/`IS`), a non-binding committee report (`RH`/`RS`), an adopted or rejected amendment (`adoption_status`), enrolled text (`ENR`), or enacted Public Law.
+3. **Fail-closed `MUST_ABSTAIN` & zero jargon**:
+   - Never treat `*_truncated` compact slices as exhaustive totals without checking `*_total_count` or drilling down. If a requested statutory text, state bill, or pre-113th archive is outside indexed federal records, abstain cleanly (`MUST_ABSTAIN`) rather than guessing U.S.C. citations or dollar figures. Cite `bill_id`, `section_number`, `usc_target`, and `share_receipt_url` (`https://theory.pqlabs.org/r/...`), with zero internal database, graph, or ML model names.
